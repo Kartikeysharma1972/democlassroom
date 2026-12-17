@@ -1,0 +1,441 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Landing page typography */
+.landing-root {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+.landing-root h1,
+.landing-root h2,
+.landing-root h3,
+.landing-root h4,
+.landing-root .font-display {
+  font-family: 'Nunito', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Inside-app shell typography (consistent with landing) */
+.app-shell {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+.app-shell h1,
+.app-shell h2,
+.app-shell h3,
+.app-shell h4,
+.app-shell .font-display {
+  font-family: 'Nunito', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Soft surface + elevated hover */
+.surface {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.surface-hover:hover {
+  border-color: rgba(91, 164, 207, 0.35);
+  box-shadow: 0 12px 30px -16px rgba(46, 134, 193, 0.28), 0 4px 12px -8px rgba(46, 134, 193, 0.15);
+  transform: translateY(-2px);
+}
+
+/* App background — soft tinted slate */
+.app-bg {
+  background:
+    radial-gradient(at 100% 0%, rgba(186, 230, 253, 0.35) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(219, 234, 254, 0.35) 0px, transparent 50%),
+    #F7FAFC;
+}
+
+/* Subtle "ribbon" highlight for header chip */
+.brand-ribbon {
+  background: linear-gradient(135deg, rgba(91, 164, 207, 0.12), rgba(126, 200, 227, 0.08));
+}
+
+/* Segmented control */
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  background: #F1F5F9;
+  border-radius: 12px;
+  gap: 2px;
+}
+.segmented button {
+  padding: 6px 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748B;
+  transition: all 0.18s ease;
+}
+.segmented button:hover {
+  color: #1E293B;
+}
+.segmented button[data-active="true"] {
+  background: #FFFFFF;
+  color: #0E7CF0;
+  box-shadow: 0 1px 2px rgba(15,23,42,0.06), 0 3px 8px -4px rgba(46,134,193,0.18);
+}
+
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(90deg, #F1F5F9 0%, #E2E8F0 50%, #F1F5F9 100%);
+  background-size: 200% 100%;
+  animation: skel 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+@keyframes skel {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Subtle scroll fade for chat etc */
+.scroll-fade-top {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+
+/* Animated gradient mesh hero background */
+.mesh-bg {
+  background:
+    radial-gradient(at 20% 30%, rgba(147, 197, 253, 0.55) 0px, transparent 50%),
+    radial-gradient(at 80% 20%, rgba(219, 234, 254, 0.7) 0px, transparent 50%),
+    radial-gradient(at 50% 80%, rgba(186, 230, 253, 0.5) 0px, transparent 55%),
+    linear-gradient(180deg, #FFFFFF 0%, #F0F7FF 100%);
+  background-size: 200% 200%, 200% 200%, 200% 200%, 100% 100%;
+  animation: meshShift 16s ease-in-out infinite;
+}
+
+@keyframes meshShift {
+  0%, 100% { background-position: 0% 50%, 100% 50%, 50% 100%, 0 0; }
+  50% { background-position: 100% 50%, 0% 50%, 50% 0%, 0 0; }
+}
+
+/* Sparkle dot pattern (used in final CTA) */
+.sparkle-pattern {
+  background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.5) 1px, transparent 1.5px),
+                    radial-gradient(circle at 70% 60%, rgba(255,255,255,0.4) 1px, transparent 1.5px),
+                    radial-gradient(circle at 45% 80%, rgba(255,255,255,0.6) 1px, transparent 1.5px),
+                    radial-gradient(circle at 85% 25%, rgba(255,255,255,0.35) 1px, transparent 1.5px);
+  background-size: 200px 200px, 250px 250px, 180px 180px, 220px 220px;
+  animation: sparkleBg 8s ease-in-out infinite;
+}
+@keyframes sparkleBg {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.65; }
+}
+
+/* Soft card hover glow */
+.card-glow:hover {
+  box-shadow: 0 18px 40px -10px rgba(37, 99, 235, 0.18), 0 6px 16px -8px rgba(37, 99, 235, 0.12);
+  transform: translateY(-6px);
+}
+.card-glow {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #b6d9ff;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #4ea3ff;
+}
+
+/* Gradient text utility */
+.gradient-text {
+  background: linear-gradient(135deg, #4ea3ff, #1E88FF, #85bfff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glass card */
+.glass-card {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(91, 164, 207, 0.10);
+}
+
+/* Dot grid background */
+.dot-grid {
+  background-image: radial-gradient(circle, #4ea3ff 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.05;
+}
+
+/* Shimmer effect for buttons */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s ease;
+}
+.shimmer:hover::after {
+  left: 100%;
+}
+
+/* Rotating border for pill/badge */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.rotating-border {
+  border: 1.5px solid transparent;
+  background: linear-gradient(white, white) padding-box,
+              conic-gradient(from var(--angle), #b6d9ff, #4ea3ff, #b6d9ff) border-box;
+  animation: rotateBorder 3s linear infinite;
+}
+@keyframes rotateBorder {
+  to { --angle: 360deg; }
+}
+
+/* Scroll progress bar */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #4ea3ff;
+  transform-origin: left;
+  z-index: 9999;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   Chat / study-notes markdown — polished "notebook" styling.
+   Used by ConceptExplainer, MockTest, DocumentSummarizer,
+   FocusArea, ProjectGenerator and TestResult via <ChatMarkdown>.
+   ============================================================ */
+.chat-markdown {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #334155;            /* slate-700 body */
+  word-break: break-word;
+}
+.chat-markdown > *:first-child { margin-top: 0; }
+.chat-markdown > *:last-child  { margin-bottom: 0; }
+
+/* ── Headings — clear, bold hierarchy ─────────────────────── */
+.chat-markdown h1 {
+  font-family: 'Nunito', 'Inter', system-ui, sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #0A2A6B;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin: 1.4rem 0 0.8rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #b6d9ff;
+}
+.chat-markdown h2 {
+  font-family: 'Nunito', 'Inter', system-ui, sans-serif;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #0a4f9c;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  margin: 1.4rem 0 0.6rem;
+  padding-left: 0.7rem;
+  border-left: 4px solid #1E88FF;
+}
+.chat-markdown h3 {
+  font-family: 'Nunito', 'Inter', system-ui, sans-serif;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #0E7CF0;
+  margin: 1.1rem 0 0.45rem;
+}
+.chat-markdown h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0A63C4;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 0.9rem 0 0.4rem;
+}
+.chat-markdown p { margin: 0 0 0.7rem; }
+
+/* Bold stands out (esp. inline key terms) */
+.chat-markdown strong { font-weight: 700; color: #0F2A3D; }
+.chat-markdown em { color: #0E7CF0; }
+
+/* ── Lists — tidy custom markers ──────────────────────────── */
+.chat-markdown ul, .chat-markdown ol { margin: 0 0 0.8rem; padding-left: 1.5rem; }
+.chat-markdown li { margin-bottom: 0.35rem; padding-left: 0.2rem; }
+.chat-markdown ul > li::marker { color: #1E88FF; }
+.chat-markdown ol > li::marker { color: #0E7CF0; font-weight: 700; }
+.chat-markdown li > ul, .chat-markdown li > ol { margin: 0.35rem 0 0.2rem; }
+
+/* ── Inline code & code blocks ────────────────────────────── */
+.chat-markdown code {
+  background: #eef6ff;
+  color: #0A63C4;
+  padding: 0.12rem 0.4rem;
+  border-radius: 0.35rem;
+  font-size: 0.85em;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  border: 1px solid #d9ecff;
+}
+.chat-markdown pre {
+  background: #0A2A6B;
+  color: #E2E8F0;
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  margin: 0 0 0.9rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+.chat-markdown pre code { background: transparent; border: none; color: inherit; padding: 0; }
+
+/* ── Blockquote → soft callout card ───────────────────────── */
+.chat-markdown blockquote {
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 1rem;
+  background: #eef6ff;
+  border-left: 4px solid #4ea3ff;
+  border-radius: 0 0.6rem 0.6rem 0;
+  color: #0A63C4;
+  font-style: normal;
+}
+.chat-markdown blockquote p:last-child { margin-bottom: 0; }
+
+/* ── Tables — clean, bordered ─────────────────────────────── */
+.chat-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  border: 1px solid #d9ecff;
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+.chat-markdown thead th {
+  background: #eef6ff;
+  color: #0a4f9c;
+  font-weight: 700;
+  text-align: left;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 2px solid #b6d9ff;
+}
+.chat-markdown tbody td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #EEF4F9; color: #334155; }
+.chat-markdown tbody tr:nth-child(even) { background: #F8FBFD; }
+.chat-markdown tbody tr:last-child td { border-bottom: none; }
+
+/* ── Horizontal rule ──────────────────────────────────────── */
+.chat-markdown hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b6d9ff, transparent);
+  margin: 1.3rem 0;
+}
+
+/* ── Math (KaTeX) — display blocks read like equation cards ── */
+.chat-markdown .katex { font-size: 1.05em; }
+.chat-markdown .katex-display {
+  margin: 0.9rem 0;
+  padding: 0.7rem 0.5rem;
+  background: #F4FAFE;
+  border: 1px solid #d9ecff;
+  border-radius: 0.6rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Project Ideas Generator — clean, professional, emoji-free layout.
+   Placed after .chat-markdown so these win at equal specificity:
+   bold + underlined idea titles, clear gaps between ideas, tidy tables. */
+.project-md .chat-markdown > *:first-child { margin-top: 0; }
+.project-md .chat-markdown h2 {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: -0.01em;
+  border-bottom: 2px solid #E2E8F0;
+  padding-bottom: 0.4rem;
+  margin: 1.9rem 0 0.85rem;
+}
+.project-md .chat-markdown h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 1.25rem 0 0.5rem;
+}
+.project-md .chat-markdown strong { color: #1E293B; font-weight: 700; }
+.project-md .chat-markdown p { margin: 0.35rem 0 0.7rem; color: #475569; line-height: 1.65; }
+.project-md .chat-markdown ul,
+.project-md .chat-markdown ol { margin: 0.25rem 0 0.9rem 1.15rem; }
+.project-md .chat-markdown li { margin-bottom: 0.3rem; color: #475569; }
+.project-md .chat-markdown hr {
+  border: none;
+  border-top: 1px solid #E5E9F0;
+  margin: 2.25rem 0;
+}
+.project-md .chat-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 1rem;
+  font-size: 12.5px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #E5E9F0;
+}
+.project-md .chat-markdown th {
+  background: #F1F5F9;
+  color: #334155;
+  font-weight: 700;
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid #E5E9F0;
+}
+.project-md .chat-markdown td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #EEF2F7;
+  color: #475569;
+}
+.project-md .chat-markdown tr:last-child td { border-bottom: none; }

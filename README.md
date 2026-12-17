@@ -5,13 +5,16 @@ pick a grade, a subject and a chapter, and get back a lesson plan, worksheet,
 question paper or set of class activities. It also includes language tools and
 a code debugger for computer-science lessons.
 
-This repository is the demo build prepared for deployment. It holds two
-services:
+This repository is everything behind the LMS button, full CBSE curriculum.
+One click from the LMS lands each person in their own app, already signed in;
+**LMS_ROLES.md** explains how and what to deploy.
 
 | Service | Who it is for | Port |
 |---|---|---|
-| **Classroom AI** (repo root) | Teachers | 8001 |
-| **Admin portal** (`admin-portal/`) | Principals and coordinators | 5002 |
+| **Classroom AI** (repo root) | Teachers; also the LMS entry point | 8001 |
+| **AI Tutor** (`ai-tutor/`) | Students | 5000 |
+| **School Admin Portal** (`school-admin/`) | School admins | 5001 |
+| **Admin portal** (`admin-portal/`) | The Admin box on the sign-in page | 5002 |
 
 They share one SQLite file: Classroom AI writes it, the admin portal only
 reads it. `admin-portal/README.md` covers that side on its own.

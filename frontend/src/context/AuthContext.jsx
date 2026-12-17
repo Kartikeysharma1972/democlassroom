@@ -150,6 +150,15 @@ export function AuthProvider({ children }) {
 
     const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(data.detail || 'That sign-in link did not work.')
+
+    // Students and admins have their own apps. The server names the address,
+    // token included, and the browser goes there; this promise never settles
+    // so the caller does not carry on to the teacher dashboard meanwhile.
+    if (data.redirect) {
+      window.location.replace(data.redirect)
+      return new Promise(() => {})
+    }
+
     localStorage.setItem('auth_token', data.token)
     setToken(data.token)
     setUser(data.user)

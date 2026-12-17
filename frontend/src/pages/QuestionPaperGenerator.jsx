@@ -64,7 +64,7 @@ function SelectDown({ value, onChange, options, placeholder }) {
 function TrackTabs({ value, onChange }) {
   return (
     <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
-      {[{ key: 'core', label: 'ICT', icon: '📘' }, { key: 'misc', label: 'Miscellaneous', icon: '🌍' }].map(t => (
+      {[{ key: 'core', label: 'CBSE / NCERT', icon: '📘' }, { key: 'misc', label: 'Miscellaneous', icon: '🌍' }].map(t => (
         <button key={t.key} type="button" onClick={() => onChange(t.key)}
           style={{ flex: 1, padding: '10px 0', border: `1.5px solid ${value === t.key ? 'var(--accent)' : 'var(--border)'}`,
             borderRadius: 10, background: value === t.key ? 'var(--accent-soft)' : 'var(--bg)',

@@ -87,7 +87,7 @@ function TrackTabs({ value, onChange, coreCount, miscCount, disabled, grade, hid
   const hideCore = isHideCoreGrade(grade) || (hideCoreWhenEmpty && coreCount === 0)
   const miscLabel = isHideCoreGrade(grade) ? 'Suggestions' : 'Miscellaneous'
   const tabs = [
-    !hideCore && { key: 'core', label: 'Core', count: coreCount, color: '#10b981', bg: '#ecfdf5', border: '#bbf7d0' },
+    !hideCore && { key: 'core', label: 'Core (CBSE/NCERT)', count: coreCount, color: '#10b981', bg: '#ecfdf5', border: '#bbf7d0' },
     { key: 'misc', label: miscLabel, count: miscCount, color: '#f59e0b', bg: '#fffbeb', border: '#fcd34d' },
     showType && { key: 'type', label: '✏️ Type', count: null, color: '#4EA3FF', bg: '#EEF6FF', border: '#B6D9FF' },
   ].filter(Boolean)
@@ -316,7 +316,7 @@ export default function WorksheetGenerator() {
             {/* STEP 2 - Subject (Core / Suggestions / Type tabs) */}
             <div className="form-group">
               <label className="form-label">
-                Subject <span style={{ fontWeight: 500, color: 'var(--text-3)' }}>(As per customization)</span> <span style={{ color: '#ef4444' }}>*</span>
+                Subject <span style={{ color: '#ef4444' }}>*</span>
                 {subjectLocked && <span style={{ fontSize: '0.7rem', color: 'var(--text-3)', fontWeight: 500, marginLeft: 6 }}>(select a grade first)</span>}
               </label>
               <TrackTabs
@@ -343,7 +343,7 @@ export default function WorksheetGenerator() {
               ) : (
                 <CustomSelect value={form.subject} onChange={e => onSubjectChange(e.target.value)}
                   style={{ borderColor: errors.subject ? '#fca5a5' : ACCENT_MID, opacity: subjectLocked ? 0.5 : 1 }}>
-                  <option value="">{subjectLocked ? 'Pick grade first…' : (subjectTrack === 'core' ? '- Pick subject -' : (isHideCoreGrade(form.grade_level) ? '- Pick a suggestion -' : '- Pick miscellaneous subject -'))}</option>
+                  <option value="">{subjectLocked ? 'Pick grade first…' : (subjectTrack === 'core' ? '- Pick CBSE subject -' : (isHideCoreGrade(form.grade_level) ? '- Pick a suggestion -' : '- Pick miscellaneous subject -'))}</option>
                   {subjectOptions.map(s => <option key={s} value={s}>{s}</option>)}
                 </CustomSelect>
               )}
@@ -375,7 +375,7 @@ export default function WorksheetGenerator() {
                   <option value="">
                     {topicLocked ? 'Pick subject first…' :
                       (topicTrack === 'core'
-                        ? '- Pick chapter / topic -'
+                        ? '- Pick NCERT chapter / topic -'
                         : (isHideCoreGrade(form.grade_level) ? '- Pick a suggested topic -' : '- Pick miscellaneous topic -'))}
                   </option>
                   {topicOptions.map(t => <option key={t.label} value={t.label}>{t.chapter ? `${t.chapter} - ${t.label}` : t.label}</option>)}

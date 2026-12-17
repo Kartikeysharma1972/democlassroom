@@ -93,6 +93,11 @@ function stripCredentialsFromUrl() {
   window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : ''));
 }
 
+// React runs effects twice in development. The first run strips the token
+// off the address bar, so the second would find nothing and leave the page
+// on its spinner; holding the attempt here lets the second run wait on it.
+let pendingLinkSignIn = null;
+
 export default function Login() {
   const navigate = useNavigate();
   const { login, lmsLogin, lmsLinkSignIn, lmsTokenSignIn, register } = useAuth();
@@ -117,23 +122,30 @@ export default function Login() {
   useEffect(() => {
     // A signed link is the LMS's normal route; the username/password form of
     // the link is kept for anything still sending that.
-    const token = readTokenLink();
-    const signed = token ? null : readSignedLink();
-    const creds = token || signed ? null : readLinkCredentials();
-    if (!token && !signed && !creds) return;
-    stripCredentialsFromUrl();
+    if (!pendingLinkSignIn) {
+      const token = readTokenLink();
+      const signed = token ? null : readSignedLink();
+      const creds = token || signed ? null : readLinkCredentials();
+      if (!token && !signed && !creds) return;
+      stripCredentialsFromUrl();
+
+      pendingLinkSignIn = token
+        ? lmsTokenSignIn(token)
+        : signed
+          ? lmsLinkSignIn(signed)
+          : lmsLogin(creds.username.trim(), creds.password, creds.name, creds.school, creds.passwordMd5);
+    }
 
     let cancelled = false;
-    const attempt = token
-      ? lmsTokenSignIn(token)
-      : signed
-        ? lmsLinkSignIn(signed)
-        : lmsLogin(creds.username.trim(), creds.password, creds.name, creds.school, creds.passwordMd5);
-
-    attempt
-      .then(() => { if (!cancelled) navigate('/dashboard', { replace: true }); })
+    pendingLinkSignIn
+      .then(() => {
+        if (cancelled) return;
+        pendingLinkSignIn = null;
+        navigate('/dashboard', { replace: true });
+      })
       .catch(err => {
         if (cancelled) return;
+        pendingLinkSignIn = null;
         // Fall back to the normal page rather than stranding anyone on a
         // spinner, and say why their link did not work.
         setRole('teacher');

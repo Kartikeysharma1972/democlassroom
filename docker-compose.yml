@@ -1,9 +1,15 @@
-# Both halves of the product, from this one repo.
+# Everything behind the LMS button, from this one repo.
 #
 #   docker compose up --build
 #
-#   Classroom AI   http://localhost:8001   teachers
-#   Admin portal   http://localhost:5002   principals
+#   Classroom AI         http://localhost:8001   teachers (and the LMS entry point)
+#   AI Tutor             http://localhost:5000   students
+#   School Admin Portal  http://localhost:5001   school admins
+#   Admin sign-in portal http://localhost:5002   the Admin box on the sign-in page
+#
+# The LMS button always opens Classroom AI. Its token says who the person is;
+# teachers stay, students go on to AI Tutor and admins to the School Admin
+# Portal, each signing them in from the same token. See LMS_ROLES.md.
 #
 # They share one SQLite file: Classroom AI writes it, the admin portal reads
 # it. That is why the volume is mounted into both.
@@ -32,6 +38,12 @@ services:
       # The Moodle plugin encrypts its token with this instead of signing.
       LMS_TOKEN_SECRET: ${LMS_TOKEN_SECRET:-}
       LMS_TOKEN_MAX_AGE: ${LMS_TOKEN_MAX_AGE:-600}
+      # Where students and admins are sent on to. Blank refuses that role.
+      LMS_STUDENT_APP_URL: ${PUBLIC_STUDENT_URL:-}
+      LMS_ADMIN_APP_URL: ${PUBLIC_SCHOOL_ADMIN_URL:-}
+      # Only used while the token carries no role.
+      LMS_ADMIN_EMAILS: ${LMS_ADMIN_EMAILS:-}
+      LMS_DEFAULT_ROLE: ${LMS_DEFAULT_ROLE:-teacher}
       PORT: 8001
     volumes:
       - classroom-data:/data
@@ -57,6 +69,53 @@ services:
       - admin-data:/admin
     ports:
       - "5002:5002"
+    depends_on:
+      - classroom-ai
+    restart: unless-stopped
+
+  # Students. Same Moodle token, opened with the same secret.
+  ai-tutor:
+    build:
+      context: ./ai-tutor
+      args:
+        # The "back" link at the top of the app.
+        VITE_PORTAL_URL: ${PUBLIC_LMS_URL:-https://cv-edu.codevidhya.com/my/}
+        # Students must come in through the LMS; no shared demo account.
+        VITE_LMS_ONLY: "true"
+    environment:
+      MONGODB_URI: ${MONGODB_URI:?set MONGODB_URI in .env}
+      JWT_SECRET: ${AI_TUTOR_JWT_SECRET:?set AI_TUTOR_JWT_SECRET in .env}
+      GROQ_API_KEY: ${GROQ_API_KEY:?set GROQ_API_KEY in .env}
+      SERPAPI_KEY: ${SERPAPI_KEY:-}
+      LMS_TOKEN_SECRET: ${LMS_TOKEN_SECRET:-}
+      LMS_TOKEN_MAX_AGE: ${LMS_TOKEN_MAX_AGE:-600}
+      LMS_DEFAULT_GRADE: ${LMS_DEFAULT_GRADE:-6}
+      PORT: 5000
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+  # School admins: teachers' Classroom AI use (read from the shared SQLite)
+  # and students' AI Tutor use (from the same MongoDB AI Tutor writes).
+  school-admin:
+    build:
+      context: ./school-admin
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: ${MONGODB_URI:?set MONGODB_URI in .env}
+      CLASSROOM_DB_PATH: /data/classroomai.db
+      JWT_SECRET: ${SCHOOL_ADMIN_JWT_SECRET:?set SCHOOL_ADMIN_JWT_SECRET in .env}
+      ADMIN_SETUP_KEY: ${ADMIN_SETUP_KEY:-change_this_setup_key}
+      LMS_TOKEN_SECRET: ${LMS_TOKEN_SECRET:-}
+      LMS_TOKEN_MAX_AGE: ${LMS_TOKEN_MAX_AGE:-600}
+      LMS_ADMIN_EMAILS: ${LMS_ADMIN_EMAILS:-}
+      LMS_DEFAULT_SCHOOL: ${LMS_DEFAULT_SCHOOL:-Codevidhya}
+      LMS_ADMIN_ROLE: ${LMS_ADMIN_ROLE:-super_admin}
+      PORT: 5001
+    volumes:
+      - classroom-data:/data:ro
+    ports:
+      - "5001:5001"
     depends_on:
       - classroom-ai
     restart: unless-stopped

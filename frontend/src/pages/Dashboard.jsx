@@ -14,7 +14,7 @@ const tools = [
     ),
     title: 'Lesson Planner',
     desc: 'Complete plans with worked examples, activities, differentiation, exit tickets.',
-    features: ['ICT', 'Differentiated', 'Exit tickets'],
+    features: ['NCERT', 'Differentiated', 'Exit tickets'],
     time: '~15s',
   },
   {
@@ -60,7 +60,7 @@ const tools = [
     ),
     title: 'Question Paper',
     desc: 'Full papers with sections, marks, watermark, answer keys.',
-    features: ['Sections', 'MCQ', 'Subjective'],
+    features: ['CBSE sections', 'MCQ', 'Subjective'],
     time: '~15s',
   },
   {
@@ -164,18 +164,6 @@ export default function Dashboard() {
           background: 'radial-gradient(circle, rgba(168,85,247,0.32) 0%, transparent 70%)',
           borderRadius: '50%',
         }} />
-        <div className="access-badge" style={{
-          position: 'absolute', top: 22, right: 24, zIndex: 2,
-          display: 'inline-flex', alignItems: 'center', gap: 8,
-          background: '#fff', color: '#1E88FF',
-          fontSize: 16, fontWeight: 800,
-          letterSpacing: '1px', textTransform: 'uppercase',
-          padding: '11px 24px', borderRadius: 100,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.22)',
-          animation: 'blinkSoft 1.4s ease-in-out infinite',
-        }}>
-          Limited Access
-        </div>
 
         <div style={{
           position: 'absolute', top: 30, right: 110,

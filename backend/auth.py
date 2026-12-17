@@ -199,7 +199,8 @@ def _decrypt_lms_token(token: str) -> dict:
     openssl_decrypt wants it as its own argument; Python expects it appended
     to the ciphertext, so the two are put back together here.
 
-    Inside is {"email": ..., "ts": unix seconds}.
+    Inside is {"email": ..., "ts": unix seconds}, optionally with "role",
+    "name", "school" and "grade".
     """
     key = _lms_token_key()
     if not key:
@@ -250,15 +251,80 @@ def _decrypt_lms_token(token: str) -> dict:
         "email": email,
         "name": str(data.get("name") or data.get("fullname") or "").strip(),
         "school_name": str(data.get("school") or data.get("school_name") or "").strip(),
+        "role": resolve_lms_role(data, email),
     }
 
 
+# One LMS button serves everybody, so who the person is decides which app
+# they land in. Moodle's own role names are accepted alongside plain ones.
+_ADMIN_ROLES = {"admin", "administrator", "siteadmin", "site_admin", "manager",
+                "principal", "schooladmin", "school_admin", "super_admin"}
+_TEACHER_ROLES = {"teacher", "editingteacher", "noneditingteacher", "coursecreator", "staff"}
+_STUDENT_ROLES = {"student", "learner"}
+
+
+def resolve_lms_role(data: dict, email: str) -> str:
+    """Decide admin, teacher or student for someone the LMS sent.
+
+    The token's own "role" (a string, possibly comma-separated) or "roles"
+    (a list) wins, the strongest role first - a teacher who is also enrolled
+    as a student is a teacher. A token with no role falls back to the
+    LMS_ADMIN_EMAILS list, then to LMS_DEFAULT_ROLE (teacher), which is what
+    every LMS sign-in meant before roles were sent at all.
+    """
+    raw = data.get("roles")
+    if raw is None:
+        raw = data.get("role")
+    if isinstance(raw, str):
+        raw = raw.split(",")
+    names = {str(r).strip().lower() for r in (raw or []) if str(r).strip()}
+
+    if names & _ADMIN_ROLES:
+        return "admin"
+    if names & _TEACHER_ROLES:
+        return "teacher"
+    if names & _STUDENT_ROLES:
+        return "student"
+
+    admins = {e.strip().lower() for e in os.environ.get("LMS_ADMIN_EMAILS", "").split(",") if e.strip()}
+    if email in admins:
+        return "admin"
+
+    default = os.environ.get("LMS_DEFAULT_ROLE", "teacher").strip().lower()
+    return default if default in ("admin", "teacher", "student") else "teacher"
+
+
+# Where students and admins are sent. Each app opens the same token itself
+# with the same secret, so nothing new has to be trusted on the way.
+_ROLE_APP_ENV = {"student": "LMS_STUDENT_APP_URL", "admin": "LMS_ADMIN_APP_URL"}
+
+
 def lms_token_sign_in(token: str) -> dict:
-    """Sign a teacher in from an encrypted token, making their account if needed."""
+    """Sign in from an encrypted LMS token, or say which app the person belongs in.
+
+    Teachers are signed in here, their account made on first arrival.
+    Students and admins get back the address of their own app, carrying the
+    same token, and are signed in there instead.
+    """
     opened = _decrypt_lms_token(token)
     if not opened["success"]:
         return opened
-    return _sign_in_email(opened["email"], opened["name"], opened["school_name"])
+
+    role = opened["role"]
+    if role in _ROLE_APP_ENV:
+        base = os.environ.get(_ROLE_APP_ENV[role], "").strip().rstrip("/")
+        if not base:
+            label = "student" if role == "student" else "admin"
+            return {"success": False,
+                    "error": f"The {label} app is not set up on this server yet. Please contact your school admin."}
+        from urllib.parse import quote
+        return {"success": True, "role": role,
+                "redirect": f"{base}/?token={quote(token.strip(), safe='')}"}
+
+    result = _sign_in_email(opened["email"], opened["name"], opened["school_name"])
+    if result.get("success"):
+        result["role"] = "teacher"
+    return result
 
 
 def lms_sign_in(email: str, ts, sig: str, name: str = "", school_name: str = "") -> dict:
